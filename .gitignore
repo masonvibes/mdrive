@@ -1,0 +1,15 @@
+# Live config — holds the data path and mail credentials.
+public/config.php
+
+# Data never belongs in the repo.
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+mdrive-data/
+public/uploads/
+
+# Scratch
+*.log
+.DS_Store
+Thumbs.db
+.devdata/

@@ -1,0 +1,30 @@
+# mdrive — app directory hardening.
+#
+# The files themselves live outside the webroot (see config.sample.php), so
+# nothing here is what keeps them private. This only protects the app's own
+# innards: config, library code, and the SQLite file if someone ignores the
+# advice and points data_dir inside the webroot anyway.
+
+# Never hand out config or the database, whatever happens to PHP.
+<FilesMatch "^(config\.php|config\.sample\.php|.*\.sqlite|.*\.sqlite-wal|.*\.sqlite-shm|.*\.sql)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# lib/ is includes only; nothing in it is an entry point.
+RedirectMatch 404 ^.*/lib/.*$
+
+Options -Indexes
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "no-referrer"
+</IfModule>
+
+DirectoryIndex index.php
