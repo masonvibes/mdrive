@@ -11,7 +11,7 @@ declare(strict_types=1);
 ?>
 <?php if (setting('show_footer', '1') === '1'): ?>
 <footer class="footer">
-    mdrive v<?= h(MDRIVE_VERSION) ?> // <a href="https://github.com/masonvibes" rel="noopener">masonvibes</a>
+    mdrive v<?= h(MDRIVE_VERSION) ?> // <a href="https://github.com/masonvibes/mdrive" rel="noopener">masonvibes</a>
 </footer>
 <?php endif; ?>
 </body>
