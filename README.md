@@ -8,7 +8,7 @@ end by design.
 ```
 you  ─ master key ──→ god mode ─→ make a share, drop files in, mint a key
                                           │
-nate ─ share key ───→ that share only ────┘  (no account, no password)
+guest ─ share key ───→ that share only ────┘  (no account, no password)
 ```
 
 ## How it works
