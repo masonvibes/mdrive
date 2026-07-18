@@ -20,19 +20,27 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
     if (isset($_POST['save'])) {
         $wordmark = trim((string) ($_POST['wordmark'] ?? ''));
-        $size     = mdrive_parse_bytes((string) ($_POST['max_file_size'] ?? ''));
+        $num      = (float) ($_POST['max_file_size_num'] ?? 0);
+        $unit     = ($_POST['max_file_size_unit'] ?? 'GB') === 'MB' ? 1048576 : 1073741824;
+        $size     = (int) round($num * $unit);
 
         if ($wordmark === '') {
             $error = 'The drive needs a name.';
-        } elseif ($size === null || $size < 1024) {
-            $error = 'Max file size should look like "1 GB" or "500 MB".';
+        } elseif ($num <= 0 || $size < 1048576) {
+            $error = 'Max file size must be a positive number.';
         } else {
+            // Custom footer: plain text only. strip_tags + control-char removal on
+            // the way in, h() on the way out — no HTML, CSS, or JS can ever render.
+            $footer_text = strip_tags((string) ($_POST['footer_text'] ?? ''));
+            $footer_text = preg_replace('/[\x00-\x1F\x7F]/', '', $footer_text);
+
             mdrive_set_setting('wordmark', mb_substr($wordmark, 0, 40));
             mdrive_set_setting('accent', mdrive_accent_safe((string) ($_POST['accent'] ?? '#E0A24E')));
             mdrive_set_setting('max_file_size', (string) $size);
             mdrive_set_setting('default_expiry', array_key_exists((string) ($_POST['default_expiry'] ?? ''), mdrive_expiry_options())
                 ? (string) $_POST['default_expiry'] : 'never');
             mdrive_set_setting('mail_from', trim((string) ($_POST['mail_from'] ?? '')));
+            mdrive_set_setting('footer_text', mb_substr(trim((string) $footer_text), 0, 200));
             mdrive_set_setting('show_footer', empty($_POST['show_footer']) ? '0' : '1');
             $notice = 'Saved.';
         }
@@ -66,6 +74,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
 $stats      = mdrive_stats();
 $accent     = mdrive_accent_safe((string) setting('accent', '#E0A24E'));
+$maxbytes   = (int) setting('max_file_size', '1073741824');
+if ($maxbytes % 1073741824 === 0) { $maxnum = intdiv($maxbytes, 1073741824); $maxunit = 'GB'; }
+else { $maxnum = max(1, (int) round($maxbytes / 1048576)); $maxunit = 'MB'; }
 $page_title = setting('wordmark', 'MDRIVE') . ' — Settings';
 $topbar     = 'admin';
 require __DIR__ . '/lib/header.php';
@@ -108,7 +119,7 @@ require __DIR__ . '/lib/header.php';
                        maxlength="7" value="<?= h($accent) ?>" aria-label="Accent hex">
             </div>
             <div class="label" style="margin-top:7px;">
-                Anything too dark to read on this background gets lightened automatically.
+                Dark colors are lightened to stay readable.
             </div>
         </div>
 
@@ -116,9 +127,15 @@ require __DIR__ . '/lib/header.php';
         <div class="section-label">Limits</div>
         <div class="row">
             <div class="field">
-                <label for="max_file_size">Max file size</label>
-                <input type="text" id="max_file_size" name="max_file_size" class="mono"
-                       value="<?= h(mdrive_format_bytes((int) setting('max_file_size', '1073741824'))) ?>">
+                <label for="max_file_size_num">Max file size</label>
+                <div style="display:flex; gap:8px;">
+                    <input type="number" id="max_file_size_num" name="max_file_size_num" class="mono"
+                           min="1" step="1" value="<?= (int) $maxnum ?>" style="flex:1; min-width:0;">
+                    <select name="max_file_size_unit" style="flex:none; width:82px;">
+                        <option value="MB"<?= $maxunit === 'MB' ? ' selected' : '' ?>>MB</option>
+                        <option value="GB"<?= $maxunit === 'GB' ? ' selected' : '' ?>>GB</option>
+                    </select>
+                </div>
             </div>
             <div class="field">
                 <label for="default_expiry">Default expiry</label>
@@ -132,18 +149,15 @@ require __DIR__ . '/lib/header.php';
             </div>
         </div>
         <div class="label" style="margin:-4px 0 4px;">
-            Set this to whatever your disk can take. Uploads are sent in small chunks, so
-            the server's own <code class="mono">upload_max_filesize</code> isn't the ceiling —
-            free space is.
+            The cap per file. Uploads are chunked, so disk space is the real limit.
         </div>
 
         <div class="hr"></div>
         <div class="section-label">Email</div>
         <?php if (($GLOBALS['MDRIVE']['mail']['transport'] ?? 'none') === 'none'): ?>
             <div class="label" style="margin-bottom:10px;">
-                No mail transport configured. Set <code class="mono">mail.transport</code> in
-                <code class="mono">config.php</code> to send keys from the app; until then you
-                copy keys and send them yourself.
+                Email is off. Set <code class="mono">mail.transport</code> in
+                <code class="mono">config.php</code> to send keys from here. Otherwise, copy and send them yourself.
             </div>
         <?php endif; ?>
         <div class="field">
@@ -151,13 +165,20 @@ require __DIR__ . '/lib/header.php';
             <input type="email" id="mail_from" name="mail_from"
                    value="<?= h(setting('mail_from', '')) ?>" placeholder="drive@example.com">
             <div class="label" style="margin-top:7px;">
-                The password lives in <code class="mono">config.php</code>, not here — this
-                database holds other people's files.
+                The password goes in <code class="mono">config.php</code>, not here.
             </div>
         </div>
 
         <div class="hr"></div>
         <div class="section-label">Footer</div>
+        <div class="field">
+            <label for="footer_text">Custom footer text</label>
+            <input type="text" id="footer_text" name="footer_text" maxlength="200"
+                   value="<?= h(setting('footer_text', '')) ?>" placeholder="&copy; 2026 Acme Inc.">
+            <div class="label" style="margin-top:7px;">
+                Plain text only. Shown at the bottom of every page.
+            </div>
+        </div>
         <div class="field">
             <label>
                 <input type="checkbox" name="show_footer" value="1" style="width:auto;"

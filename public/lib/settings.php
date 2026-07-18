@@ -17,6 +17,7 @@ function mdrive_settings_defaults(): array
         'default_expiry' => 'never',                        // never|1h|1d|1m
         'mail_from'      => '',
         'master_hash'    => '',                             // empty => first run
+        'footer_text'    => '',                             // optional admin footer line (plain text)
         'show_footer'    => '1',
     ];
 }

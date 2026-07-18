@@ -26,7 +26,7 @@
   --ink:#EAE7E0; --muted:#8B877D; --muted-soft:#5E5B54;
   --danger:#D98A7A; --danger-line:#4A2A24;
   --ok:#5DCAA5;
-  --radius:5px;
+  --radius:0;               /* squared off everywhere — no rounded corners */
   --font-ui:'Jost', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono:'IBM Plex Mono', ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
@@ -70,6 +70,8 @@ img { display:block; }
 }
 .footer a { color:var(--muted); }
 .footer a:hover { color:var(--accent); }
+.footer-custom { font-family:var(--font-ui); font-size:12.5px; letter-spacing:0; color:var(--muted); margin-bottom:6px; }
+.footer-tag { font-family:var(--font-mono); font-size:11px; letter-spacing:.06em; color:var(--muted-soft); }
 
 /* ---- section heading: plain sentence-case Jost, NOT a mono costume label ---- */
 .section-label { font-family:var(--font-ui); font-size:16px; font-weight:600; color:var(--ink); letter-spacing:-.005em; margin-bottom:14px; }
@@ -121,7 +123,7 @@ select {
 
 /* ---- the door (a login screen; centered is correct here) ---- */
 .gate-body { display:flex; align-items:center; justify-content:center; padding:48px 20px; flex:1; }
-.gate-card { width:100%; max-width:360px; background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.gate-card { width:100%; max-width:360px; background:var(--card); border:1px solid var(--line); border-radius:0; overflow:hidden; }
 .gate-accent { height:3px; background:var(--accent); }
 .gate-inner { padding:30px 28px 26px; }
 .gate-brand { display:flex; align-items:center; gap:12px; margin-bottom:28px; }
@@ -187,7 +189,7 @@ select {
 .up-name { font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .up-stat { font-family:var(--font-mono); font-size:12px; color:var(--muted); flex:none; }
 .up-stat.is-error { color:var(--danger); }
-.up-bar { height:3px; background:var(--line); border-radius:2px; overflow:hidden; }
+.up-bar { height:3px; background:var(--line); overflow:hidden; }
 .up-fill { height:100%; background:var(--accent); width:0; transition:width .18s linear; }
 .up-fill.is-done { background:var(--ok); }
 
@@ -203,7 +205,7 @@ select {
 .swatches { display:flex; gap:9px; align-items:center; flex-wrap:wrap; }
 .swatch { width:26px; height:26px; border:none; border-radius:var(--radius); cursor:pointer; padding:0; }
 .swatch.is-on { outline:2px solid var(--ink); outline-offset:2px; }
-.danger-zone { border-top:1px solid var(--danger-line); padding-top:16px; margin-top:26px; }
+.danger-zone { border:1px solid var(--danger-line); background:rgba(217,138,122,.05); border-radius:0; padding:18px 20px 20px; margin-top:30px; }
 .danger-zone .section-label { color:var(--danger); }
 
 /* page-title heading used on detail screens */
@@ -211,6 +213,6 @@ select {
 .page-sub { font-size:13.5px; color:var(--muted); margin-bottom:26px; }
 
 /* a framed panel — separates an action surface (create share) from the flat list */
-.panel { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:22px 24px 24px; margin-bottom:32px; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:0; padding:22px 24px 24px; margin-bottom:32px; }
 .panel-title { display:flex; align-items:center; gap:9px; }
 .section-label .ic { width:18px; height:18px; color:var(--accent); }
