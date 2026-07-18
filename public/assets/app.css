@@ -109,6 +109,12 @@ input[type=text], input[type=email], input[type=password], select, textarea {
   color:var(--ink); font-family:var(--font-ui); font-size:14px; padding:10px 13px;
 }
 input::placeholder { color:var(--muted-soft); }
+/* number fields: drop the native spinner (the unit dropdown beside it makes the
+   arrows redundant) and right-align, so the value stays put against the unit no
+   matter how many digits it grows to. */
+input[type=number] { text-align:right; -moz-appearance:textfield; appearance:textfield; }
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
 input.mono, .key-input { font-family:var(--font-mono); letter-spacing:.06em; }
 input:focus, select:focus, textarea:focus { outline:none; border-color:var(--accent); }
 select {
