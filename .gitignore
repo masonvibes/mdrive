@@ -13,3 +13,6 @@ public/uploads/
 .DS_Store
 Thumbs.db
 .devdata/
+
+# smoke-test scratch
+.smoke/

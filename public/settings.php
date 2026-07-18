@@ -28,7 +28,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $error = 'Max file size should look like "1 GB" or "500 MB".';
         } else {
             mdrive_set_setting('wordmark', mb_substr($wordmark, 0, 40));
-            mdrive_set_setting('accent', mdrive_accent_safe((string) ($_POST['accent'] ?? '#5B8DD9')));
+            mdrive_set_setting('accent', mdrive_accent_safe((string) ($_POST['accent'] ?? '#E0A24E')));
             mdrive_set_setting('max_file_size', (string) $size);
             mdrive_set_setting('default_expiry', array_key_exists((string) ($_POST['default_expiry'] ?? ''), mdrive_expiry_options())
                 ? (string) $_POST['default_expiry'] : 'never');
@@ -65,7 +65,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 
 $stats      = mdrive_stats();
-$accent     = mdrive_accent_safe((string) setting('accent', '#5B8DD9'));
+$accent     = mdrive_accent_safe((string) setting('accent', '#E0A24E'));
 $page_title = setting('wordmark', 'MDRIVE') . ' — Settings';
 $topbar     = 'admin';
 require __DIR__ . '/lib/header.php';
@@ -99,7 +99,7 @@ require __DIR__ . '/lib/header.php';
         <div class="field">
             <label>Accent</label>
             <div class="swatches">
-                <?php foreach (['#5B8DD9', '#5DCAA5', '#E08A50', '#9B8AE0', '#C9CEDB'] as $sw): ?>
+                <?php foreach (['#E0A24E', '#5DCAA5', '#D9695A', '#8A9BE0', '#C9CEDB'] as $sw): ?>
                     <button type="button" class="swatch<?= strcasecmp($sw, $accent) === 0 ? ' is-on' : '' ?>"
                             style="background:<?= h($sw) ?>" data-swatch="<?= h($sw) ?>"
                             aria-label="Accent <?= h($sw) ?>"></button>

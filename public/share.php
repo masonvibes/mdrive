@@ -73,6 +73,13 @@ require __DIR__ . '/lib/header.php';
 <main class="wrap">
     <a class="back-link" href="<?= h(url('/admin.php')) ?>"><?= icon('back') ?>All shares</a>
 
+    <div class="page-title"><?= h($share['name']) ?></div>
+    <div class="page-sub">
+        <?php $el = mdrive_expiry_label($share['expires_at']); ?>
+        <?= $minted ? 'Share created &middot; ' : '' ?><?= count($files) ?> file<?= count($files) === 1 ? '' : 's' ?>
+        &middot; <?= h(mdrive_format_bytes($total)) ?> &middot; <?= $el ? h($el) : 'never expires' ?>
+    </div>
+
     <?php if ($notice): ?>
         <div class="notice"><?= h($notice) ?></div>
     <?php endif; ?>
@@ -105,6 +112,8 @@ require __DIR__ . '/lib/header.php';
         </div>
     <?php endif; ?>
 
+    <div class="hr"></div>
+    <div class="section-label">Settings</div>
     <form method="post" action="<?= h(url('/share.php?id=' . (int) $share['id'])) ?>" style="margin-bottom:22px;">
         <input type="hidden" name="csrf" value="<?= h(mdrive_csrf_token()) ?>">
         <div class="field">

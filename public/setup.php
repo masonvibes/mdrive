@@ -21,7 +21,7 @@ $key   = null;
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $wordmark = trim((string) ($_POST['wordmark'] ?? ''));
-    $accent   = trim((string) ($_POST['accent'] ?? '#5B8DD9'));
+    $accent   = trim((string) ($_POST['accent'] ?? '#E0A24E'));
 
     if ($wordmark === '') {
         $error = 'Give the drive a name.';
@@ -55,7 +55,6 @@ require __DIR__ . '/lib/header.php';
 ?>
 <main class="gate-body">
     <div class="gate-card" style="max-width:400px;">
-        <div class="gate-accent"></div>
         <div class="gate-inner">
 
         <?php if ($key !== null): ?>
@@ -103,13 +102,13 @@ require __DIR__ . '/lib/header.php';
                 <div class="field">
                     <label>Accent</label>
                     <div class="swatches">
-                        <?php foreach (['#5B8DD9', '#5DCAA5', '#E08A50', '#9B8AE0', '#C9CEDB'] as $i => $sw): ?>
+                        <?php foreach (['#E0A24E', '#5DCAA5', '#D9695A', '#8A9BE0', '#C9CEDB'] as $i => $sw): ?>
                             <button type="button" class="swatch<?= $i === 0 ? ' is-on' : '' ?>"
                                     style="background:<?= h($sw) ?>" data-swatch="<?= h($sw) ?>"
                                     aria-label="Accent <?= h($sw) ?>"></button>
                         <?php endforeach; ?>
                         <input type="text" name="accent" id="accent" class="mono"
-                               value="#5B8DD9" style="width:100px;" maxlength="7" aria-label="Accent hex">
+                               value="#E0A24E" style="width:100px;" maxlength="7" aria-label="Accent hex">
                     </div>
                 </div>
                 <button type="submit" class="btn btn-block" style="margin-top:6px;">

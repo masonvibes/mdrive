@@ -66,35 +66,37 @@ require __DIR__ . '/lib/header.php';
 
     <div class="hr"></div>
 
-    <form method="post" action="<?= h(url('/admin.php')) ?>" style="margin-bottom:22px;">
-        <input type="hidden" name="csrf" value="<?= h(mdrive_csrf_token()) ?>">
-        <div class="section-label">New share</div>
-        <div class="field">
-            <input type="text" name="name" placeholder="Client photos" maxlength="80" required>
-        </div>
-        <div class="row">
+    <div class="panel">
+        <div class="section-label panel-title"><?= icon('plus') ?>Create New Share</div>
+        <form method="post" action="<?= h(url('/admin.php')) ?>">
+            <input type="hidden" name="csrf" value="<?= h(mdrive_csrf_token()) ?>">
             <div class="field">
-                <label for="expiry">Expires</label>
-                <select name="expiry" id="expiry">
-                    <?php foreach (mdrive_expiry_options() as $val => $lbl): ?>
-                        <option value="<?= h($val) ?>"<?= setting('default_expiry') === $val ? ' selected' : '' ?>>
-                            <?= h($lbl) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+                <input type="text" name="name" placeholder="Client photos" maxlength="80" required>
             </div>
-            <div class="field">
-                <label for="one_time">Key use</label>
-                <select name="one_time" id="one_time">
-                    <option value="">Until it expires</option>
-                    <option value="1">Once only</option>
-                </select>
+            <div class="row">
+                <div class="field">
+                    <label for="expiry">Expires</label>
+                    <select name="expiry" id="expiry">
+                        <?php foreach (mdrive_expiry_options() as $val => $lbl): ?>
+                            <option value="<?= h($val) ?>"<?= setting('default_expiry') === $val ? ' selected' : '' ?>>
+                                <?= h($lbl) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="one_time">Key use</label>
+                    <select name="one_time" id="one_time">
+                        <option value="">Until it expires</option>
+                        <option value="1">Once only</option>
+                    </select>
+                </div>
             </div>
-        </div>
-        <button type="submit" class="btn btn-block"><?= icon('plus') ?>Create share</button>
-    </form>
+            <button type="submit" class="btn btn-block"><?= icon('plus') ?>Create share</button>
+        </form>
+    </div>
 
-    <div class="section-label">Shares</div>
+    <div class="section-label">Active Shares (<?= count($shares) ?>)</div>
     <div class="list">
         <?php if (!$shares): ?>
             <div class="list-empty">Nothing shared yet.</div>

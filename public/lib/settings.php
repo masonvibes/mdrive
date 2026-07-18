@@ -12,7 +12,7 @@ function mdrive_settings_defaults(): array
 {
     return [
         'wordmark'       => 'MDRIVE',
-        'accent'         => '#5B8DD9',
+        'accent'         => '#E0A24E',
         'max_file_size'  => (string) (1024 * 1024 * 1024), // 1 GB
         'default_expiry' => 'never',                        // never|1h|1d|1m
         'mail_from'      => '',
@@ -66,7 +66,7 @@ function mdrive_accent_safe(string $hex): string
 {
     $hex = ltrim(trim($hex), '#');
     if (!preg_match('/^[0-9a-fA-F]{6}$/', $hex)) {
-        return '#5B8DD9';
+        return '#E0A24E';
     }
 
     [$r, $g, $b] = [hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2))];

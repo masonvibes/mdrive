@@ -72,7 +72,6 @@ require __DIR__ . '/lib/header.php';
 ?>
 <main class="gate-body">
     <div class="gate-card">
-        <div class="gate-accent"></div>
         <div class="gate-inner">
             <div class="gate-brand">
                 <?= icon('mark') ?>
