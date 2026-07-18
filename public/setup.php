@@ -98,7 +98,7 @@ require __DIR__ . '/lib/header.php';
                     <label for="wordmark">Drive name</label>
                     <input type="text" id="wordmark" name="wordmark" class="mono"
                            value="<?= h($_POST['wordmark'] ?? '') ?>" maxlength="40"
-                           placeholder="ANTHONY ROLLE" required autofocus>
+                           placeholder="MY DRIVE" required autofocus>
                 </div>
                 <div class="field">
                     <label>Accent</label>
