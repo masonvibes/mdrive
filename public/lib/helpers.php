@@ -28,12 +28,25 @@ function asset_url(string $path): string
     return url($path) . '?v=' . $v;
 }
 
+/**
+ * Abort with a visitor-safe message. Internal detail (paths, SQL, exceptions)
+ * goes to the PHP error log and is shown in the response only when config's
+ * `debug` is on — so a broken deploy doesn't leak its innards to every visitor.
+ */
+function mdrive_fail(string $public, string $detail = '', int $status = 500): void
+{
+    if ($detail !== '') {
+        error_log('mdrive: ' . $public . ' — ' . $detail);
+    }
+    http_response_code($status);
+    exit(h($public . (cfg('debug') && $detail !== '' ? ' [' . $detail . ']' : '')));
+}
+
 function mdrive_ensure_data_dirs(): void
 {
     foreach ([cfg('data_dir'), cfg('files_dir'), cfg('tmp_dir')] as $dir) {
         if (!is_dir($dir) && !@mkdir($dir, 0770, true) && !is_dir($dir)) {
-            http_response_code(500);
-            exit('Cannot create data directory: ' . h($dir) . ' — check permissions.');
+            mdrive_fail('Storage is unavailable.', 'cannot create data dir: ' . $dir);
         }
     }
 }
@@ -131,8 +144,12 @@ function mdrive_csrf_token(): string
 
 function mdrive_check_csrf(): void
 {
-    $sent = $_POST['csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
-    if (!hash_equals($_SESSION['csrf'] ?? '', (string) $sent)) {
+    $sent  = $_POST['csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+    $token = (string) ($_SESSION['csrf'] ?? '');
+    // Fail closed when the session has no token yet: hash_equals('', '') is true,
+    // so comparing against an empty stored token would let an empty csrf field
+    // pass. A missing token means "no legitimate form was ever rendered" — reject.
+    if ($token === '' || !hash_equals($token, (string) $sent)) {
         http_response_code(400);
         exit('Bad request.');
     }

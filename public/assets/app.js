@@ -87,12 +87,13 @@
 
         if (el.hasAttribute('data-regen')) {
             var rname = el.getAttribute('data-name') || 'this share';
-            if (!window.confirm('New key for "' + rname + '"?\n\nThe current key stops working immediately, and the new one is shown once.')) { return; }
+            if (!window.confirm('New key for "' + rname + '"?\n\nThe current key stops working immediately, and the new one is shown once on the next screen.')) { return; }
             post(CFG.apiUrl, { action: 'regenerate_key', id: el.getAttribute('data-regen'), csrf: CFG.csrf })
                 .then(function (r) {
                     if (!r.ok) { window.alert(r.data.error || 'Could not make a new key.'); return; }
-                    window.prompt('New key — copy it now, it will not be shown again:', r.data.key);
-                    window.location.reload();
+                    // Server stashed the key for one render; the share page shows
+                    // it in the proper reveal block (copy key, copy link, email).
+                    window.location.href = r.data.redirect;
                 });
             return;
         }

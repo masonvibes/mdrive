@@ -22,12 +22,12 @@ switch ($action) {
         if (!$share) {
             mdrive_json(['error' => 'No such share.'], 404);
         }
-        // Returned once, to be shown once. The old key is dead as of this call.
+        // Shown once — hand it off through the same one-render reveal the mint
+        // flow uses (copy key, copy link, email), not a bare browser prompt.
+        // The old key is dead as of this call.
         $key = mdrive_regenerate_key((int) $share['id']);
-        mdrive_json(['key' => $key, 'link' => (function () use ($key) {
-            require_once __DIR__ . '/lib/mail.php';
-            return mdrive_key_link($key);
-        })()]);
+        $_SESSION['minted_key'] = $key;
+        mdrive_json(['redirect' => url('/share.php?id=' . (int) $share['id'])]);
         // no break — mdrive_json() exits
 
     case 'delete_share':

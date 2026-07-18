@@ -6,7 +6,7 @@
 
 declare(strict_types=1);
 
-const MDRIVE_VERSION = '0.0.0';
+const MDRIVE_VERSION = '0.0.1';
 
 function mdrive_find_config(): string
 {

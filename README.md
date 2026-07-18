@@ -52,7 +52,12 @@ bin/
 
 - PHP 8.0+ with **PDO SQLite** (standard on DreamHost).
 - Write access to a data directory outside the webroot.
-- Apache with `.htaccess` (the bundled one denies config and `lib/`).
+- **HTTPS.** The auth model is a secret typed into a box and carried in a cookie;
+  over plain HTTP both travel in cleartext. Serve it over TLS.
+- Apache with `.htaccess` (the bundled one denies `config.php` and `lib/`). On
+  Nginx or Caddy the app still works — the real protection is data living
+  *outside* the webroot, not `.htaccess` — but add the equivalent `location`
+  denies for `config.php` and `lib/` yourself.
 
 No Composer, no npm, no build. Copy the files up and visit the URL.
 
@@ -82,8 +87,16 @@ the app to first run.
 Split in two, on purpose.
 
 **`config.php`** holds only what's needed to boot and what must never touch the
-database: `data_dir`, `base_path`, and mail credentials. The database is full of
-other people's files; a copy of it shouldn't also hand over your mail password.
+database: `data_dir`, `base_path`, mail credentials, and two optional keys —
+`canonical_url` and `debug`. The database is full of other people's files; a copy
+of it shouldn't also hand over your mail password.
+
+Set **`canonical_url`** (e.g. `https://yourdomain.com/drive`) when you serve
+mdrive behind a proxy/CDN or want to pin the domain. Emailed key links and the
+SMTP greeting are built from it; left blank they fall back to the request's
+`Host` header, which a client can spoof — so pinning it closes a host-header
+injection on the links you email out. Leave **`debug`** off in production; it
+only controls whether a boot failure shows detail in the browser or just logs it.
 
 **Everything else** — wordmark, accent, max file size, default expiry,
 from-address, footer — lives in the settings table and is edited from god mode.
@@ -127,14 +140,19 @@ screenshots, and those four cost more in support than the entropy they add.
 Stored as SHA-256 rather than `password_hash()`. These are CSPRNG output, not
 human-chosen passwords, so there's no dictionary for bcrypt's slowness to
 defend against — and a fast hash is what lets one text box resolve a key without
-bcrypt-checking every share in the table. Ten wrong keys per IP per ten minutes
-and the door stops answering.
+bcrypt-checking every share in the table. Ten wrong *guesses* per IP per ten
+minutes and the door stops answering — but only guesses count: a valid master or
+share key always resolves and passes, so someone fat-fingering keys on a shared
+IP can't lock the admin out of god mode.
 
 ## Expiry and one-time keys
 
 Shares live forever by default, or expire after an hour, a day, or a month.
-Expiry is enforced at the door regardless of whether cron ever runs;
-`cleanup.php` is what reclaims the disk.
+Expiry is enforced at the door no matter what. Reclaiming disk — deleting expired
+shares, sweeping abandoned upload temp files, pruning old rate-limit rows —
+happens automatically every time you open god mode, so a drive with no cron still
+tidies itself. `cleanup.php` just does the same on a clock, for a drive nobody
+signs into.
 
 A share can be marked **once only**. The guest lands on a warning and must click
 a button to proceed — the key burns on that POST, never on page load. Mail
@@ -154,9 +172,11 @@ copy keys and send them yourself, which is a perfectly good way to run this.
 password but lands in spam often enough that your recipient may never see the
 key.
 
-The emailed link carries the key once, then PHP swaps it for a session cookie
-and redirects to a clean URL — so the key doesn't linger in the address bar,
-browser history, or proxy logs.
+The emailed link carries the key once, then PHP swaps it for a session cookie and
+redirects to a clean URL — so the key doesn't linger in the address bar or
+browser history. It does appear in the server's access log for that one request,
+though, so for a sensitive drop mark the share **one-time**: the logged key
+self-destructs the moment the recipient opens it.
 
 ## Backups
 

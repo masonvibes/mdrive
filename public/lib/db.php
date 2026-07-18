@@ -25,8 +25,7 @@ function mdrive_db(): PDO
             PDO::ATTR_EMULATE_PREPARES   => false,
         ]);
     } catch (PDOException $e) {
-        http_response_code(500);
-        exit('Cannot open the database. Check that ' . h(dirname($file)) . ' exists and is writable.');
+        mdrive_fail('The database is unavailable.', 'open failed (' . dirname($file) . ' must exist and be writable): ' . $e->getMessage());
     }
 
     $pdo->exec('PRAGMA foreign_keys = ON');
@@ -74,8 +73,7 @@ function mdrive_migrate(PDO $pdo): void
             $pdo->commit();
         } catch (Throwable $e) {
             $pdo->rollBack();
-            http_response_code(500);
-            exit('Migration ' . (int) $version . ' failed: ' . h($e->getMessage()));
+            mdrive_fail('The database could not be set up.', 'migration ' . (int) $version . ': ' . $e->getMessage());
         }
     }
 }

@@ -113,11 +113,13 @@ function mdrive_stats(): array
 }
 
 /**
- * Delete every share whose expiry has passed.
+ * Housekeeping: delete expired shares, reap abandoned upload temp files, and
+ * prune stale rate-limit rows. Returns the number of shares swept.
  *
  * Called opportunistically from god mode and from bin/cleanup.php on cron.
- * Expiry is enforced at the door regardless — this is what stops the disk
- * filling with files that are already logically gone.
+ * Bundling the tmp/attempts reaping here (not only in cron) means a drive that
+ * never gets a cron installed still self-heals whenever its admin looks at it.
+ * Expiry is enforced at the door regardless — this only reclaims disk and rows.
  */
 function mdrive_sweep_expired(): int
 {
@@ -130,5 +132,32 @@ function mdrive_sweep_expired(): int
     foreach ($rows as $share) {
         mdrive_delete_share($share);
     }
+
+    mdrive_sweep_tmp();
+    mdrive_prune_attempts();
+
     return count($rows);
+}
+
+/**
+ * Remove upload temp files abandoned mid-transfer. A browser that closes
+ * partway leaves a part-file with nothing to finish it; anything untouched for
+ * a day isn't coming back. Returns how many were removed.
+ */
+function mdrive_sweep_tmp(): int
+{
+    $removed = 0;
+    foreach ((glob(cfg('tmp_dir') . '/*') ?: []) as $path) {
+        if (is_file($path) && (time() - (int) filemtime($path)) > 86400) {
+            @unlink($path);
+            $removed++;
+        }
+    }
+    return $removed;
+}
+
+/** Drop rate-limit rows older than the attempt window ever needs. */
+function mdrive_prune_attempts(): void
+{
+    mdrive_db()->exec("DELETE FROM attempts WHERE at < datetime('now', '-1 day')");
 }

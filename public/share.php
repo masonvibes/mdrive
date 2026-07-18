@@ -20,10 +20,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     mdrive_check_csrf();
 
     if (isset($_POST['rename'])) {
+        // 'keep' preserves the share's current expiry; any other choice sets it
+        // (or clears it, for 'never'). Without a keep option the dropdown
+        // defaulted to the first entry, so editing an expiring share silently
+        // wiped its expiry to never.
+        $choice  = (string) ($_POST['expiry'] ?? 'keep');
+        $expires = $choice === 'keep' ? $share['expires_at'] : mdrive_expiry_to_timestamp($choice);
         $stmt = mdrive_db()->prepare('UPDATE shares SET name = ?, expires_at = ?, one_time = ? WHERE id = ?');
         $stmt->execute([
             mb_substr(trim((string) $_POST['name']), 0, 80) ?: 'Untitled share',
-            mdrive_expiry_to_timestamp((string) ($_POST['expiry'] ?? 'never')),
+            $expires,
             !empty($_POST['one_time']) ? 1 : 0,
             (int) $share['id'],
         ]);
@@ -109,6 +115,9 @@ require __DIR__ . '/lib/header.php';
             <div class="field">
                 <label for="expiry">Expires</label>
                 <select name="expiry" id="expiry">
+                    <?php if ($share['expires_at']): ?>
+                        <option value="keep" selected>Keep current &mdash; <?= h(mdrive_expiry_label($share['expires_at']) ?? '') ?></option>
+                    <?php endif; ?>
                     <?php foreach (mdrive_expiry_options() as $val => $lbl): ?>
                         <option value="<?= h($val) ?>"<?= ($val === 'never' && !$share['expires_at']) ? ' selected' : '' ?>>
                             <?= h($lbl) ?><?= $val === 'never' ? '' : ' from now' ?>

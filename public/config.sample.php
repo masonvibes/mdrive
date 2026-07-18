@@ -29,6 +29,19 @@ return [
     // URL path the app is served from, no trailing slash. '' if at the domain root.
     'base_path' => '/drive',
 
+    // Absolute base URL of the app (scheme + host + base_path), used for anything
+    // that leaves the server: the emailed ?k= key link and the SMTP EHLO name.
+    // Leave '' to derive it from the request. SET IT if you're behind a proxy/CDN
+    // or want to pin the domain — the request's Host header is attacker-supplied,
+    // so pinning here closes a host-header injection on emailed key links.
+    //   e.g. 'https://yourdomain.com/drive'
+    'canonical_url' => '',
+
+    // Show internal error detail (paths, SQL) in the browser when something fails
+    // to boot. Leave false in production — detail goes to the PHP error log
+    // instead. Turn on only while diagnosing a broken deploy.
+    'debug' => false,
+
     // ---- Mail -------------------------------------------------------------
     // Used to send a share key to a recipient. Leave 'transport' as 'none' and
     // the email button simply doesn't appear — you copy keys and send them

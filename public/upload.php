@@ -115,7 +115,10 @@ if ($action === 'chunk') {
 
     // ---- Commit -----------------------------------------------------------
     $orig = trim((string) ($_POST['name'] ?? 'file'));
-    $orig = str_replace(["\0", '/', '\\'], '', $orig);
+    // Strip path separators and every control char (incl. CR/LF). The CR/LF part
+    // is what keeps a crafted filename from smuggling a header into
+    // Content-Disposition when the file is later served by download.php.
+    $orig = preg_replace('/[\x00-\x1F\x7F\/\\\\]/', '', $orig);
     $orig = mb_substr($orig, 0, 200) ?: 'file';
 
     // The name on disk is random and unrelated to the name we show. A share

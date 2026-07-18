@@ -1,12 +1,13 @@
 <?php
 /**
- * Delete expired shares and abandoned upload temp files. Cron.
+ * Delete expired shares, reap abandoned upload temp files, prune old rate-limit
+ * rows. Cron.
  *
  *   0 4 * * * /usr/bin/php /home/USER/mdrive/bin/cleanup.php
  *
- * Expiry is enforced at the door regardless of whether this ever runs — an
- * expired key opens nothing. This is what stops the disk filling with files
- * that are already logically gone.
+ * All of this also runs opportunistically whenever an admin opens god mode (see
+ * mdrive_sweep_expired), so a drive without cron still self-heals — this just
+ * does it on a clock. Expiry is enforced at the door regardless of either.
  */
 
 declare(strict_types=1);
@@ -18,19 +19,7 @@ if (PHP_SAPI !== 'cli') {
 
 require __DIR__ . '/_cli.php';
 
-$shares = mdrive_sweep_expired();
+$tmp    = mdrive_sweep_tmp();       // count the temp files reaped, for the log
+$shares = mdrive_sweep_expired();   // expired shares (+ a now-empty tmp rescan) + attempts
 
-// A browser that closes mid-upload leaves a part-file behind with nothing to
-// finish it. Anything untouched for a day isn't coming back.
-$tmp_removed = 0;
-foreach ((glob(cfg('tmp_dir') . '/*') ?: []) as $path) {
-    if (is_file($path) && (time() - filemtime($path)) > 86400) {
-        @unlink($path);
-        $tmp_removed++;
-    }
-}
-
-$stmt = mdrive_db()->prepare("DELETE FROM attempts WHERE at < datetime('now', '-1 day')");
-$stmt->execute();
-
-fwrite(STDOUT, "swept {$shares} expired share(s), {$tmp_removed} stale upload(s)\n");
+fwrite(STDOUT, "swept {$shares} expired share(s), {$tmp} stale upload(s); rate-limit rows pruned\n");

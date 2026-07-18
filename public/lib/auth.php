@@ -93,36 +93,44 @@ function mdrive_share_is_open(array $share): bool
 
 /**
  * Log in with a key. Returns 'admin', 'share', 'locked', 'expired', or 'bad'.
+ *
+ * The key is resolved first, and the rate limiter gates only *unresolved
+ * guesses*. A key that resolves is not grinding, so valid keys always pass —
+ * which means the master key can never be locked out, and one person
+ * fat-fingering keys on a shared IP (office NAT, a proxy egress) can't wall the
+ * admin out of god mode. Only genuine wrong guesses count toward the limit.
  */
 function mdrive_login(string $key): string
 {
-    if (mdrive_is_rate_limited()) {
-        return 'locked';
-    }
-
     $result = mdrive_resolve_key($key);
 
-    if ($result === null) {
-        mdrive_log_attempt();
-        return 'bad';
-    }
-
-    session_regenerate_id(true);
-    mdrive_clear_attempts();
-
     if ($result === 'admin') {
+        session_regenerate_id(true);
+        mdrive_clear_attempts();
         $_SESSION['admin'] = true;
         $_SESSION['seen']  = time();
         return 'admin';
     }
 
-    if (!mdrive_share_is_open($result)) {
-        return 'expired';
+    if (is_array($result)) {
+        // A real key. If it's dead (expired/burned) don't open a session — but
+        // it isn't a guess, so it neither counts against nor clears the limiter.
+        if (!mdrive_share_is_open($result)) {
+            return 'expired';
+        }
+        session_regenerate_id(true);
+        mdrive_clear_attempts();
+        $_SESSION['share_id'] = (int) $result['id'];
+        $_SESSION['seen']     = time();
+        return 'share';
     }
 
-    $_SESSION['share_id'] = (int) $result['id'];
-    $_SESSION['seen']     = time();
-    return 'share';
+    // Unresolved — a genuine guess. This is the only path the limiter gates.
+    if (mdrive_is_rate_limited()) {
+        return 'locked';
+    }
+    mdrive_log_attempt();
+    return 'bad';
 }
 
 function mdrive_logout(): void

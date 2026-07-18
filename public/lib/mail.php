@@ -21,9 +21,27 @@ function mdrive_mail_enabled(): bool
 
 function mdrive_base_url(): string
 {
+    // Prefer the pinned canonical URL. The request Host header is attacker-
+    // supplied, so deriving an emailed credential link from it is a host-header
+    // injection — config's canonical_url closes that and survives proxies.
+    $canonical = trim((string) cfg('canonical_url', ''));
+    if ($canonical !== '') {
+        return rtrim($canonical, '/') . '/';
+    }
     $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
     $host   = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
     return $scheme . '://' . $host . url('/');
+}
+
+/** Hostname for the SMTP EHLO greeting — pinned, never raw request Host. */
+function mdrive_ehlo_host(): string
+{
+    $canonical = trim((string) cfg('canonical_url', ''));
+    $host = $canonical !== '' ? (string) parse_url($canonical, PHP_URL_HOST) : (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    // Strip port and anything that isn't a hostname character, so nothing can
+    // smuggle CRLF or spaces into the SMTP dialogue.
+    $host = preg_replace('/[^A-Za-z0-9.\-]/', '', explode(':', $host)[0]);
+    return $host !== '' ? $host : 'localhost';
 }
 
 /** A one-click link that swaps the key for a session — see index.php. */
@@ -112,7 +130,7 @@ function mdrive_smtp_send(array $m, string $from, string $to, string $subject, s
         return 'unexpected greeting from the mail server.';
     }
 
-    $host_name = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    $host_name = mdrive_ehlo_host();
     $cmd('EHLO ' . $host_name);
 
     if ($secure === 'tls') {
