@@ -70,7 +70,7 @@ require __DIR__ . '/lib/header.php';
         <input type="hidden" name="csrf" value="<?= h(mdrive_csrf_token()) ?>">
         <div class="section-label">New share</div>
         <div class="field">
-            <input type="text" name="name" placeholder="Nate — toast video" maxlength="80" required>
+            <input type="text" name="name" placeholder="Client photos" maxlength="80" required>
         </div>
         <div class="row">
             <div class="field">

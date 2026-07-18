@@ -1,6 +1,6 @@
 <?php
 /**
- * What Nate sees. Included by index.php once a session holds a share.
+ * What the guest sees. Included by index.php once a session holds a share.
  * Expects $share.
  */
 

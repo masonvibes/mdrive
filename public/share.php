@@ -89,7 +89,7 @@ require __DIR__ . '/lib/header.php';
                     <input type="hidden" name="csrf" value="<?= h(mdrive_csrf_token()) ?>">
                     <input type="hidden" name="key" value="<?= h($minted) ?>">
                     <div class="row" style="gap:8px;">
-                        <input type="email" name="to" placeholder="nate@example.com" required>
+                        <input type="email" name="to" placeholder="recipient@example.com" required>
                         <button type="submit" name="send" value="1" class="btn" style="flex:none;">
                             <?= icon('mail') ?>Send
                         </button>

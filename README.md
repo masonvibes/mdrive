@@ -20,8 +20,8 @@ transaction that ends when the key expires, gets used up, or gets deleted.
 
 **Keys are shown once.** At mint time, on one page render. What's stored is a
 SHA-256 and a four-character display prefix, so nothing — not god mode, not the
-database, not you — can recover a key afterwards. If Nate loses his, you mint a
-new one and the old one dies.
+database, not you — can recover a key afterwards. If a guest loses theirs, you
+mint a new one and the old one dies.
 
 **Files live outside the webroot.** That isn't belt-and-braces, it's the whole
 model: every rule this app has (key, expiry, burn, revoke) is enforced by PHP,
