@@ -40,13 +40,21 @@ public/                ← deploy this as the /drive directory
   upload.php             chunked upload endpoint
   burn.php  api.php  logout.php
   config.sample.php      copy to config.php and edit
-  lib/                   bootstrap, db, schema.sql, settings, auth, shares, mail, header/footer
+  .htaccess              denies config.php and lib/ (Apache; see Requirements)
+  lib/                   bootstrap, db, schema.sql, settings, auth, shares,
+                         helpers, mail, header/footer, share_view
   assets/                app.css  app.js  fonts/*.woff2
 bin/
+  _cli.php               shared CLI bootstrap for the three scripts below
   reset-master.php       new master key, shares untouched   (SSH)
   wipe.php               delete everything                  (SSH)
   cleanup.php            sweep expired shares               (cron)
 ```
+
+`lib/share_view.php` is what a guest sees once their key resolves — `index.php`
+includes it rather than redirecting, so a share never gets its own URL to leak.
+`bin/_cli.php` exists because the web bootstrap assumes a request; it fakes just
+enough of one for the SSH and cron scripts to reuse the same config and database.
 
 ## Requirements
 
